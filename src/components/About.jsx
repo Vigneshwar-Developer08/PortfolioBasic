@@ -1,93 +1,198 @@
-import React, { useState } from 'react';
-import { Target, Award, Calendar, FolderCheck, CheckCircle2 } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
+import React from 'react';
+import {
+  MapPin,
+  Layout,
+  Server,
+  Layers,
+  Terminal,
+  Briefcase,
+  GraduationCap,
+} from 'lucide-react';
 import { portfolioData } from '../portfolioData.js';
 
-export default function About({ syntaxTheme }) {
-  const [activeStat, setActiveStat] = useState(null);
+const ICON_MAP = {
+  layout: Layout,
+  server: Server,
+  layers: Layers,
+  terminal: Terminal,
+};
 
-  const getStatIcon = (id) => {
-    switch (id) {
-      case 'projects':
-        return <FolderCheck className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />;
-      case 'experience':
-        return <Calendar className="h-5 w-5 text-purple-600 dark:text-purple-400" />;
-      case 'contributions':
-        return <Award className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />;
-      default:
-        return <Target className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />;
-    }
-  };
-
-  const { stats } = portfolioData;
-  const { aboutText } = portfolioData.meta;
-  const pillars = [
-    { title: 'Product-minded engineering', text: 'I translate business goals into thoughtful interfaces and dependable systems that feel clear from day one.' },
-    { title: 'Clean, scalable architecture', text: 'My work leans on maintainable structure, strong boundaries, and pragmatic implementation choices.' },
-    { title: 'Polished user experience', text: 'Animation, hierarchy, spacing, and responsiveness all matter when the experience should feel effortless.' },
-  ];
+export default function About() {
+  const { developer, meta, areasOfInterest, experiences, education } = portfolioData;
 
   return (
-    <section className="py-16 sm:py-20 md:py-24 px-4 sm:px-6 md:px-12 max-w-7xl mx-auto" id="about">
-      <div className="grid gap-10 lg:grid-cols-[1.05fr_0.95fr] items-start">
-        <div id="about-text-content">
-          <div className="section-pill mb-6">About me</div>
-          <h2 className="text-3xl md:text-5xl font-sans font-extrabold mb-6 text-text leading-tight">
-            Building digital products that feel <span className={`bg-gradient-to-r ${syntaxTheme === 'blue' ? 'from-indigo-600 to-indigo-800' : syntaxTheme === 'purple' ? 'from-purple-600 to-purple-800' : 'from-emerald-600 to-emerald-800'} bg-clip-text text-transparent`}>clear, fast, and thoughtful</span>.
-          </h2>
-
-          <p className="text-base sm:text-lg text-text-secondary font-normal leading-relaxed mb-8">
-            {aboutText}
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4" id="about-stats-grid">
-            {stats.map((stat) => (
-              <div
-                key={stat.id}
-                onClick={() => setActiveStat(activeStat === stat.id ? null : stat.id)}
-                className={`glass-card hover:glass-card-active p-5 rounded-xl text-center cursor-pointer relative shadow-sm transition-all duration-300 flex flex-col justify-between min-h-[128px] ${activeStat === stat.id ? 'glass-card-active scale-[0.98]' : ''}`}
-              >
-                <div className="flex justify-center mb-2">{getStatIcon(stat.id)}</div>
-                <div className={`text-2xl font-extrabold ${stat.colorClass} mb-1 font-sans`}>{stat.num}</div>
-                <div className="text-[11px] uppercase tracking-[0.24em] font-sans font-bold text-text-muted leading-tight px-1 break-words">{stat.label}</div>
-              </div>
-            ))}
+    <section id="about" className="scroll-mt-20 border-b border-border bg-background py-14 sm:py-20">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-start gap-10 px-5 sm:px-6 lg:grid-cols-12 lg:gap-12">
+        {/* Left column: Section title & core facts */}
+        <div className="flex flex-col gap-6 lg:col-span-4 lg:sticky lg:top-24">
+          <div className="flex flex-col gap-2">
+            <h2 className="font-display text-[28px] font-bold leading-[1.2] tracking-[-0.02em] text-foreground sm:text-[36px]">
+              A little about me.
+            </h2>
+            <p className="font-mono text-[13px] font-medium text-primary">
+              {developer.role}
+            </p>
           </div>
 
-          <div className="mt-8 min-h-[84px]">
-            <AnimatePresence mode="wait">
-              {activeStat && (
-                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.2 }} className="p-5 rounded-2xl border border-border bg-surface-muted">
-                  <div className="flex items-start gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="text-xs uppercase font-sans tracking-wider font-extrabold text-text">Metric highlight: {stats.find((s) => s.id === activeStat)?.label}</h4>
-                      <p className="text-sm text-text-secondary mt-2 leading-relaxed">{stats.find((s) => s.id === activeStat)?.details}</p>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+          <div className="flex flex-col gap-3 border-t border-border pt-5 text-sm text-text-secondary">
+            <div className="inline-flex items-center gap-2.5">
+              <MapPin className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span>{developer.contactLocation}</span>
+            </div>
+            <div className="inline-flex items-center gap-2.5">
+              <GraduationCap className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <span>
+                {developer.education.degree}, {developer.education.school}
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-[12px] border border-border bg-surface p-4">
+            <p className="font-mono text-[11px] font-medium text-text-muted">Focus</p>
+            <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+              {developer.availabilityNote}
+            </p>
           </div>
         </div>
 
-        <div className="section-shell rounded-[1.75rem] p-4 sm:p-6 md:p-8">
-          <div className="space-y-5">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.24em] font-bold text-text-muted">How I work</p>
-              <h3 className="mt-2 text-2xl font-bold text-text">Thoughtful execution from concept to launch.</h3>
-            </div>
-            {pillars.map((pillar) => (
-              <div key={pillar.title} className="rounded-2xl border border-border bg-surface/70 p-4">
-                <h4 className="text-sm font-semibold text-text">{pillar.title}</h4>
-                <p className="mt-2 text-sm leading-relaxed text-text-secondary">{pillar.text}</p>
-              </div>
-            ))}
+        {/* Right column: Editorial bio, interests, experience & education */}
+        <div className="flex flex-col gap-10 lg:col-span-8">
+          <div className="flex flex-col gap-4 max-w-[66ch]">
+            <p className="text-[17px] leading-[1.65] text-foreground text-pretty">
+              {meta.aboutLead}
+            </p>
+            <p className="text-[15px] leading-[1.7] text-text-secondary text-pretty">
+              {meta.aboutText}
+            </p>
           </div>
 
-          <div className="mt-6 rounded-2xl border border-border bg-surface-muted/70 p-5">
-            <p className="text-[10px] uppercase tracking-[0.24em] font-bold text-text-muted">What I bring</p>
-            <p className="mt-3 text-sm leading-relaxed text-text-secondary">I combine product thinking, reliable architecture, and polished UI detail so the end result feels calm, fast, and intentional.</p>
+          {/* Areas of Interest */}
+          <div className="border-t border-border pt-8">
+            <h3 className="font-display text-[18px] font-semibold tracking-[-0.01em] text-foreground">
+              Areas of interest
+            </h3>
+            <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {areasOfInterest.map((area) => {
+                const Icon = ICON_MAP[area.icon] || Layout;
+                return (
+                  <li
+                    key={area.id}
+                    className="flex items-start gap-3.5 rounded-[12px] border border-border bg-surface p-4"
+                  >
+                    <span
+                      className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-primary-soft text-primary"
+                      aria-hidden="true"
+                    >
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-medium text-foreground">{area.title}</h4>
+                      <p className="mt-1 text-sm leading-relaxed text-text-secondary">
+                        {area.description}
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+
+          {/* Experience Timeline */}
+          <div className="border-t border-border pt-8">
+            <div className="flex items-center gap-2">
+              <Briefcase className="h-4 w-4 text-primary" aria-hidden="true" />
+              <h3 className="font-display text-[18px] font-semibold tracking-[-0.01em] text-foreground">
+                Experience
+              </h3>
+            </div>
+
+            <ol className="mt-5 space-y-6 border-l border-border pl-5 sm:pl-6">
+              {experiences.map((exp) => (
+                <li key={exp.id} className="relative">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[25px] sm:-left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-primary bg-surface"
+                  />
+                  <div className="rounded-[12px] border border-border bg-surface p-5">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <h4 className="font-display text-[17px] font-semibold text-foreground">
+                        {exp.role}
+                      </h4>
+                      <span className="font-mono text-xs text-text-muted tabular-nums">
+                        {exp.period}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-sm font-medium text-primary">{exp.company}</p>
+                    <p className="mt-2.5 text-sm leading-relaxed text-text-secondary">
+                      {exp.description}
+                    </p>
+                    {exp.techUsed?.length > 0 && (
+                      <div className="mt-3.5 flex flex-wrap gap-1.5">
+                        {exp.techUsed.map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-[6px] border border-border bg-surface-secondary px-2 py-0.5 font-mono text-[11px] text-on-surface-subtle"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          {/* Education */}
+          <div className="border-t border-border pt-8">
+            <div className="flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-primary" aria-hidden="true" />
+              <h3 className="font-display text-[18px] font-semibold tracking-[-0.01em] text-foreground">
+                Education
+              </h3>
+            </div>
+
+            <div className="mt-4 space-y-4">
+              {education.map((edu) => (
+                <div
+                  key={edu.id}
+                  className="rounded-[12px] border border-border bg-surface p-5"
+                >
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h4 className="font-display text-[17px] font-semibold text-foreground">
+                      {edu.degree}
+                    </h4>
+                    <span className="font-mono text-xs text-text-muted tabular-nums">
+                      {edu.period}
+                    </span>
+                  </div>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <span className="font-medium text-primary">{edu.institution}</span>
+                    {edu.gpa && (
+                      <span className="font-mono text-xs text-text-secondary">
+                        GPA {edu.gpa}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-2.5 text-sm leading-relaxed text-text-secondary">
+                    {edu.description}
+                  </p>
+                  {edu.coursework?.length > 0 && (
+                    <div className="mt-3.5 flex flex-wrap gap-1.5">
+                      {edu.coursework.map((course) => (
+                        <span
+                          key={course}
+                          className="rounded-[6px] border border-border bg-surface-secondary px-2 py-0.5 font-mono text-[11px] text-on-surface-subtle"
+                        >
+                          {course}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>

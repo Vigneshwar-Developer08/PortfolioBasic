@@ -1,156 +1,178 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { AnimatePresence } from 'motion/react';
+import {
+  Home,
+  User,
+  Briefcase,
+  Layers,
+  Mail,
+  Github,
+  Linkedin,
+  ArrowUp,
+} from 'lucide-react';
+import { MotionConfig } from 'motion/react';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import About from './components/About.jsx';
-import Skills from './components/Skills.jsx';
 import Projects from './components/Projects.jsx';
+import SkillsSection from './components/SkillsSection.jsx';
 import Contact from './components/Contact.jsx';
-import PageTransition from './components/PageTransition.jsx';
-import PageNav, { PAGE_ORDER } from './components/PageNav.jsx';
-import { Github, Linkedin, Mail, ChevronUp, ArrowUpRight } from 'lucide-react';
+import ResumeModal from './components/ResumeModal.jsx';
+import { NavBar } from './components/ui/tubelight-navbar.jsx';
 import { portfolioData } from './portfolioData.js';
-import { AccentThemeProvider, useAccent } from './theme.js';
 
-const VALID_SECTIONS = PAGE_ORDER.map((p) => p.id);
+const NAV_ITEMS = [
+  { id: 'home', name: 'Home', url: '#home', icon: Home },
+  { id: 'about', name: 'About', url: '#about', icon: User },
+  { id: 'projects', name: 'Projects', url: '#projects', icon: Briefcase },
+  { id: 'skills', name: 'Skills', url: '#skills', icon: Layers },
+  { id: 'contact', name: 'Contact', url: '#contact', icon: Mail },
+];
 
 export default function App() {
-  const [currentSection, setCurrentSection] = useState('home');
-  const [syntaxTheme, setSyntaxTheme] = useState('blue');
-  const [darkMode, setDarkMode] = useState(false);
-  const [showScrollTop, setShowScrollTop] = useState(false);
-
-  const { developer, meta } = portfolioData;
-  const initials = `${developer.firstName[0]}${developer.lastName[0]}`;
-  const accent = useAccent(syntaxTheme);
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', darkMode);
-  }, [darkMode]);
+  const { developer } = portfolioData;
+  const [activeSection, setActiveSection] = useState('home');
+  const [isResumeOpen, setIsResumeOpen] = useState(false);
 
   const handleNavigate = useCallback((id) => {
-    if (!VALID_SECTIONS.includes(id)) return;
-    setCurrentSection(id);
+    const target = document.getElementById(id);
+    if (!target) return;
+    setActiveSection(id);
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
     window.history.replaceState(null, '', `#${id}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
   useEffect(() => {
-    const hash = window.location.hash.replace('#', '');
-    if (hash && VALID_SECTIONS.includes(hash)) {
-      setCurrentSection(hash);
-    }
-    window.addEventListener('hashchange', () => {
-      const h = window.location.hash.replace('#', '');
-      if (h && VALID_SECTIONS.includes(h)) setCurrentSection(h);
-    });
+    const sectionIds = NAV_ITEMS.map((item) => item.id);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    if (!('IntersectionObserver' in window) || elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setActiveSection(entry.target.id);
+          }
+        });
+      },
+      { rootMargin: '-25% 0px -60% 0px' },
+    );
+
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    const handleScroll = () => setShowScrollTop(window.scrollY > 300);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const accentBg = accent.background;
-
-  const renderPage = () => {
-    switch (currentSection) {
-      case 'home':
-        return <Hero syntaxTheme={syntaxTheme} onNavigate={handleNavigate} />;
-      case 'about':
-        return <About syntaxTheme={syntaxTheme} />;
-      case 'skills':
-        return <Skills syntaxTheme={syntaxTheme} />;
-      case 'projects':
-        return <Projects syntaxTheme={syntaxTheme} />;
-      case 'contact':
-        return <Contact syntaxTheme={syntaxTheme} />;
-      default:
-        return <Hero syntaxTheme={syntaxTheme} onNavigate={handleNavigate} />;
-    }
+  const handleBackToTop = () => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' });
   };
 
+  const validSocialLinks = [
+    {
+      label: 'Email',
+      href: `mailto:${developer.email}`,
+      icon: Mail,
+      external: false,
+    },
+    developer.socials.github && {
+      label: 'GitHub',
+      href: developer.socials.github,
+      icon: Github,
+      external: true,
+    },
+    developer.socials.linkedin && {
+      label: 'LinkedIn',
+      href: developer.socials.linkedin,
+      icon: Linkedin,
+      external: true,
+    },
+  ].filter(Boolean);
+
   return (
-    <AccentThemeProvider value={{ ...accent, accentTheme: syntaxTheme }}>
-    <div className="min-h-screen bg-bg text-text font-sans overflow-x-hidden selection:bg-indigo-100 selection:text-indigo-950 dark:selection:bg-indigo-900/50 dark:selection:text-indigo-200">
-      <div className="fixed inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(79,70,229,0.07),transparent)] dark:bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(129,140,248,0.05),transparent)] pointer-events-none z-0" />
-      <div className="fixed inset-0 bg-[linear-gradient(to_right,#4f46e504_1px,transparent_1px),linear-gradient(to_bottom,#4f46e504_1px,transparent_1px)] bg-size-[4rem_4rem] mask-[radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none z-0" />
+    <MotionConfig reducedMotion="user">
+      <div className="min-h-screen overflow-x-clip bg-background text-foreground selection:bg-primary-soft selection:text-on-primary-soft">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-[10px] focus:bg-primary focus:px-4 focus:py-2.5 focus:text-sm focus:font-medium focus:text-white"
+        >
+          Skip to main content
+        </a>
 
-      <Header
-        currentSection={currentSection}
-        onNavigate={handleNavigate}
-        syntaxTheme={syntaxTheme}
-        setSyntaxTheme={setSyntaxTheme}
-        darkMode={darkMode}
-        setDarkMode={setDarkMode}
-        initials={initials}
-      />
+        <Header
+          onNavigate={handleNavigate}
+          onOpenResume={() => setIsResumeOpen(true)}
+        />
 
-      <main className="relative z-10 min-h-[calc(100vh-5rem)]">
-        <AnimatePresence mode="wait">
-          <PageTransition key={currentSection}>
-            {renderPage()}
-          </PageTransition>
-        </AnimatePresence>
-        <PageNav currentSection={currentSection} onNavigate={handleNavigate} syntaxTheme={syntaxTheme} />
-      </main>
+        <main id="main-content">
+          <Hero
+            onNavigate={handleNavigate}
+            onOpenResume={() => setIsResumeOpen(true)}
+          />
+          <About />
+          <Projects />
+          <SkillsSection />
+          <Contact />
+        </main>
 
-      <footer className="relative border-t border-border bg-surface py-12 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 md:px-12">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 mb-8 border-b border-border">
-            <div className="space-y-3">
-              <div className="flex items-center gap-2.5">
-                <div className={`w-8 h-8 ${accentBg} rounded-lg flex items-center justify-center`}>
-                  <span className="text-white font-bold text-xs">{initials}</span>
-                </div>
-                <span className="font-semibold text-text">{developer.fullName}</span>
+        <footer className="border-t border-border bg-surface pt-10 pb-24 sm:pb-28">
+          <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-6 px-5 sm:flex-row sm:items-center sm:px-6">
+            <div className="flex flex-col gap-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-display text-[17px] font-semibold text-foreground">
+                  {developer.fullName}
+                </span>
+                <span className="text-border-strong" aria-hidden="true">·</span>
+                <span className="text-sm text-text-secondary">{developer.role}</span>
               </div>
-              <p className="text-sm text-text-secondary leading-relaxed max-w-xs">
-                {meta.siteDescription}
+              <p className="text-xs text-text-muted">
+                © {new Date().getFullYear()} {developer.fullName}. All rights reserved.
               </p>
             </div>
 
-            <div className="space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-text">Connect</h4>
-              <div className="flex gap-3">
-                <a href={developer.socials.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" className="p-2.5 rounded-lg bg-surface-muted border border-border text-text-secondary hover:text-indigo-600 hover:border-indigo-300 dark:hover:border-indigo-700 transition-all">
-                  <Github className="h-4 w-4" />
-                </a>
-                <a href={developer.socials.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" className="p-2.5 rounded-lg bg-surface-muted border border-border text-text-secondary hover:text-indigo-600 hover:border-indigo-300 dark:hover:border-indigo-700 transition-all">
-                  <Linkedin className="h-4 w-4" />
-                </a>
-                <a href={`mailto:${developer.email}`} aria-label="Email" className="p-2.5 rounded-lg bg-surface-muted border border-border text-text-secondary hover:text-indigo-600 hover:border-indigo-300 dark:hover:border-indigo-700 transition-all">
-                  <Mail className="h-4 w-4" />
-                </a>
-              </div>
-              <a href={`mailto:${developer.email}`} className="inline-flex items-center gap-1 text-sm text-indigo-600 dark:text-indigo-400 hover:underline">
-                {developer.email}
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
+            <div className="flex flex-wrap items-center gap-2">
+              {validSocialLinks.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <a
+                    key={link.label}
+                    href={link.href}
+                    target={link.external ? '_blank' : undefined}
+                    rel={link.external ? 'noopener noreferrer' : undefined}
+                    aria-label={link.label}
+                    className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] border border-transparent px-3 py-2 text-sm text-text-secondary transition-colors hover:border-border hover:bg-surface-secondary hover:text-foreground"
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span>{link.label}</span>
+                  </a>
+                );
+              })}
+
+              <button
+                type="button"
+                onClick={handleBackToTop}
+                className="inline-flex min-h-[42px] cursor-pointer items-center gap-1.5 rounded-[10px] border border-border bg-surface-secondary px-3.5 py-2 text-sm font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface"
+              >
+                <ArrowUp className="h-4 w-4" aria-hidden="true" />
+                <span>Back to Top</span>
+              </button>
             </div>
           </div>
+        </footer>
 
-          <div className="flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-text-muted">
-            <span>© {new Date().getFullYear()} {developer.fullName}. All rights reserved.</span>
-            <span className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-              Available for opportunities
-            </span>
-          </div>
-        </div>
-      </footer>
+        <NavBar
+          items={NAV_ITEMS}
+          activeTab={activeSection}
+          onNavigate={handleNavigate}
+        />
 
-      <button
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        title="Back to top"
-        className={`fixed bottom-8 right-8 z-40 p-3 rounded-full text-white shadow-lg hover:scale-110 active:scale-95 transition-all duration-300 ${accentBg} ${
-          showScrollTop ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4 pointer-events-none'
-        }`}
-      >
-        <ChevronUp className="h-5 w-5" />
-      </button>
-    </div>
-    </AccentThemeProvider>
+        <ResumeModal
+          isOpen={isResumeOpen}
+          onClose={() => setIsResumeOpen(false)}
+        />
+      </div>
+    </MotionConfig>
   );
 }
